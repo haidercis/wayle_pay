@@ -1,37 +1,68 @@
 import '../core/json_utils.dart';
 
+/// Environment used when creating a payment link.
 enum LinkEnvironment {
+  /// Creates a live payment link.
   live('live'),
+
+  /// Creates a test payment link.
   test('test');
 
+  /// Creates a link environment value.
   const LinkEnvironment(this.value);
 
+  /// Raw API value.
   final String value;
 }
 
+/// Adjustment type for a line item attached to a payment link.
 enum LinkLineItemType {
+  /// Adds the amount to the total.
   increase('increase'),
+
+  /// Subtracts the amount from the total.
   decrease('decrease');
 
+  /// Creates a line item type value.
   const LinkLineItemType(this.value);
 
+  /// Raw API value.
   final String value;
 }
 
+/// Current status of a payment link.
 enum LinkStatus {
+  /// The link has been created.
   created('Created'),
+
+  /// The link is awaiting payment.
   pending('Pending'),
+
+  /// The payment is being processed.
   processing('Processing'),
+
+  /// The payment has completed.
   complete('Complete'),
+
+  /// The order was delivered.
   delivered('Delivered'),
+
+  /// The link was cancelled.
   cancelled('Cancelled'),
+
+  /// The payment was rejected.
   rejected('Rejected'),
+
+  /// The order was returned.
   returned('Returned');
 
+  /// Creates a link status value.
   const LinkStatus(this.value);
 
+  /// Raw API value.
   final String value;
 
+  /// Parses a status from an API value.
   static LinkStatus? fromValue(String? value) {
     for (final status in values) {
       if (status.value.toLowerCase() == value?.toLowerCase()) {
@@ -43,13 +74,16 @@ enum LinkStatus {
   }
 }
 
+/// One line item included in a payment link request.
 class LinkLineItem {
+  /// Creates a link line item.
   const LinkLineItem({
     required this.label,
     required this.amount,
     required this.type,
   });
 
+  /// Parses a line item from JSON.
   factory LinkLineItem.fromJson(Object? json) {
     final map = mapOrEmpty(json);
 
@@ -63,10 +97,16 @@ class LinkLineItem {
     );
   }
 
+  /// Human-readable line item label.
   final String label;
+
+  /// Amount of the line item.
   final double amount;
+
+  /// Whether the line item increases or decreases the total.
   final LinkLineItemType type;
 
+  /// Converts this line item to JSON.
   JsonMap toJson() {
     return <String, dynamic>{
       'label': label,
@@ -76,7 +116,9 @@ class LinkLineItem {
   }
 }
 
+/// Request body used to create a Wayl payment link.
 class CreateLinkRequest {
+  /// Creates a payment link request.
   const CreateLinkRequest({
     required this.referenceId,
     required this.total,
@@ -89,16 +131,34 @@ class CreateLinkRequest {
     this.redirectionUrl,
   });
 
+  /// Link environment to create.
   final LinkEnvironment env;
+
+  /// Merchant-defined unique reference for the payment.
   final String referenceId;
+
+  /// Total amount for the payment link.
   final double total;
+
+  /// Currency code sent to the API.
   final String currency;
+
+  /// Optional merchant-specific value echoed back by the API.
   final String? customParameter;
+
+  /// Line items applied to the payment total.
   final List<LinkLineItem> lineItems;
+
+  /// Webhook URL used for payment status callbacks.
   final Uri? webhookUrl;
+
+  /// Shared secret used to verify webhook signatures.
   final String? webhookSecret;
+
+  /// URL the customer is redirected to after payment.
   final Uri? redirectionUrl;
 
+  /// Converts this request to JSON.
   JsonMap toJson() {
     return <String, dynamic>{
       'env': env.value,
@@ -117,7 +177,9 @@ class CreateLinkRequest {
   }
 }
 
+/// Payment link returned by the Wayl API.
 class PaymentLink {
+  /// Creates a payment link model.
   const PaymentLink({
     required this.referenceId,
     required this.id,
@@ -136,6 +198,7 @@ class PaymentLink {
     this.redirectionUrl,
   });
 
+  /// Parses a payment link from JSON.
   factory PaymentLink.fromJson(Object? json) {
     final map = mapOrEmpty(json);
 
@@ -158,34 +221,71 @@ class PaymentLink {
     );
   }
 
+  /// Optional merchant-defined custom parameter.
   final String? customParameter;
+
+  /// Merchant-defined unique payment reference.
   final String referenceId;
+
+  /// Unique link identifier.
   final String id;
+
+  /// Short code associated with the link.
   final String? code;
+
+  /// Total amount returned by the API.
   final String? total;
+
+  /// Currency code.
   final String? currency;
+
+  /// Link type returned by the API.
   final String? type;
+
+  /// Payment method used by the customer, when available.
   final String? paymentMethod;
+
+  /// Current status of the payment link.
   final LinkStatus? status;
+
+  /// Completion time, if the payment finished.
   final DateTime? completedAt;
+
+  /// Creation timestamp.
   final DateTime? createdAt;
+
+  /// Last update timestamp.
   final DateTime? updatedAt;
+
+  /// Checkout URL for this payment link.
   final Uri? url;
+
+  /// Configured webhook URL.
   final Uri? webhookUrl;
+
+  /// Configured redirection URL.
   final Uri? redirectionUrl;
 }
 
+/// Query parameters used when listing payment links.
 class ListLinksQuery {
+  /// Creates a list-links query.
   const ListLinksQuery({
     this.skip,
     this.take,
     this.statuses = const <LinkStatus>{},
   });
 
+  /// Number of records to skip.
   final int? skip;
+
+  /// Maximum number of records to return.
   final int? take;
+
+  /// Optional set of statuses to filter by.
   final Set<LinkStatus> statuses;
 
+  /// Converts the query to URL query parameters.
   Map<String, dynamic> toQueryParameters() {
     return <String, dynamic>{
       if (skip != null) 'skip': skip,
@@ -198,17 +298,23 @@ class ListLinksQuery {
   }
 }
 
+/// Request body used to fetch multiple links by reference ID.
 class BatchLinksRequest {
+  /// Creates a batch link lookup request.
   const BatchLinksRequest(this.referenceIds);
 
+  /// Merchant reference IDs to look up.
   final List<String> referenceIds;
 
+  /// Converts the request to JSON.
   JsonMap toJson() {
     return <String, dynamic>{'referenceIds': referenceIds};
   }
 }
 
+/// Result returned by the batch link lookup endpoint.
 class BatchLinksResult {
+  /// Creates a batch lookup result.
   const BatchLinksResult({
     required this.data,
     required this.message,
@@ -216,6 +322,7 @@ class BatchLinksResult {
     required this.totalFound,
   });
 
+  /// Parses a batch lookup result from JSON.
   factory BatchLinksResult.fromJson(JsonMap json) {
     return BatchLinksResult(
       data: listOf(json['data'], PaymentLink.fromJson),
@@ -225,8 +332,15 @@ class BatchLinksResult {
     );
   }
 
+  /// Matching payment links.
   final List<PaymentLink> data;
+
+  /// API message.
   final String message;
+
+  /// Number of reference IDs requested.
   final int totalRequested;
+
+  /// Number of links found by the API.
   final int totalFound;
 }

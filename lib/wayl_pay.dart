@@ -1,3 +1,9 @@
+/// Typed Dart client for the Wayl merchant API.
+///
+/// Import this library to access the client, request and response models,
+/// environment configuration, error types, and webhook verification helpers.
+library;
+
 export 'src/core/environment.dart';
 export 'src/core/exception.dart';
 export 'src/models/channel.dart';

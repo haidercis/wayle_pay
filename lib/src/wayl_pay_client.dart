@@ -14,7 +14,12 @@ import 'models/refund.dart';
 import 'models/subscriber.dart';
 import 'models/subscription.dart';
 
+/// Main entry point for calling the Wayl merchant API.
 class WaylPayClient {
+  /// Creates a Wayl API client.
+  ///
+  /// Provide [apiKey] and optionally override the target [environment], request
+  /// [timeout], [baseUrl], or injected [httpClient].
   WaylPayClient({
     required this.apiKey,
     this.environment = WaylEnvironment.production,
@@ -25,22 +30,43 @@ class WaylPayClient {
        _ownsHttpClient = httpClient == null,
        baseUrl = _normalizeBaseUrl(baseUrl ?? environment.baseUrl);
 
+  /// Merchant API key sent in the `X-WAYL-AUTHENTICATION` header.
   final String apiKey;
+
+  /// API environment used to determine the base URL.
   final WaylEnvironment environment;
+
+  /// Per-request timeout used for all calls.
   final Duration timeout;
+
+  /// Normalized base URL used for requests.
   final String baseUrl;
 
   final http.Client _httpClient;
   final bool _ownsHttpClient;
 
+  /// Access authentication endpoints.
   AuthenticationApi get authentication => AuthenticationApi._(this);
+
+  /// Access payment channel endpoints.
   ChannelsApi get channels => ChannelsApi._(this);
+
+  /// Access payment link endpoints.
   LinksApi get links => LinksApi._(this);
+
+  /// Access product endpoints.
   ProductsApi get products => ProductsApi._(this);
+
+  /// Access subscription product endpoints.
   SubscriptionsApi get subscriptions => SubscriptionsApi._(this);
+
+  /// Access subscriber endpoints.
   SubscribersApi get subscribers => SubscribersApi._(this);
+
+  /// Access refund endpoints.
   RefundsApi get refunds => RefundsApi._(this);
 
+  /// Sends a raw JSON request to Wayl and returns the decoded JSON object.
   Future<JsonMap> requestJson({
     required String method,
     required String path,
@@ -82,6 +108,7 @@ class WaylPayClient {
     return decoded;
   }
 
+  /// Closes the internally owned HTTP client.
   void close() {
     if (_ownsHttpClient) {
       _httpClient.close();
@@ -193,11 +220,13 @@ class WaylPayClient {
   }
 }
 
+/// API group for authentication-related endpoints.
 class AuthenticationApi {
   const AuthenticationApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Verifies that the configured API key is valid.
   Future<WaylResponse<JsonMap>> verifyKey() async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -208,11 +237,13 @@ class AuthenticationApi {
   }
 }
 
+/// API group for payment channel endpoints.
 class ChannelsApi {
   const ChannelsApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Lists payment channels enabled for the merchant.
   Future<WaylResponse<List<PaymentChannel>>> list() async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -225,11 +256,13 @@ class ChannelsApi {
   }
 }
 
+/// API group for payment link endpoints.
 class LinksApi {
   const LinksApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Creates a new payment link.
   Future<WaylResponse<PaymentLink>> create(CreateLinkRequest request) async {
     final json = await _client.requestJson(
       method: 'POST',
@@ -240,6 +273,7 @@ class LinksApi {
     return WaylResponse<PaymentLink>.fromJson(json, PaymentLink.fromJson);
   }
 
+  /// Lists payment links using an optional filter query.
   Future<WaylResponse<List<PaymentLink>>> list([
     ListLinksQuery query = const ListLinksQuery(),
   ]) async {
@@ -255,6 +289,7 @@ class LinksApi {
     );
   }
 
+  /// Fetches one payment link by merchant reference ID.
   Future<WaylResponse<PaymentLink>> getByReferenceId(String referenceId) async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -264,6 +299,7 @@ class LinksApi {
     return WaylResponse<PaymentLink>.fromJson(json, PaymentLink.fromJson);
   }
 
+  /// Invalidates a payment link.
   Future<WaylResponse<PaymentLink>> invalidate(String referenceId) async {
     final json = await _client.requestJson(
       method: 'POST',
@@ -273,6 +309,7 @@ class LinksApi {
     return WaylResponse<PaymentLink>.fromJson(json, PaymentLink.fromJson);
   }
 
+  /// Invalidates a payment link only when it is still pending.
   Future<WaylResponse<PaymentLink>> invalidateIfPending(
     String referenceId,
   ) async {
@@ -284,6 +321,7 @@ class LinksApi {
     return WaylResponse<PaymentLink>.fromJson(json, PaymentLink.fromJson);
   }
 
+  /// Fetches multiple payment links by their reference IDs.
   Future<BatchLinksResult> batchGet(BatchLinksRequest request) async {
     final json = await _client.requestJson(
       method: 'POST',
@@ -295,11 +333,13 @@ class LinksApi {
   }
 }
 
+/// API group for product endpoints.
 class ProductsApi {
   const ProductsApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Lists products using an optional filter query.
   Future<WaylResponse<List<Product>>> list([
     ListProductsQuery query = const ListProductsQuery(),
   ]) async {
@@ -315,6 +355,7 @@ class ProductsApi {
     );
   }
 
+  /// Fetches one product by ID.
   Future<WaylResponse<Product>> getById(String productId) async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -325,11 +366,13 @@ class ProductsApi {
   }
 }
 
+/// API group for subscription product endpoints.
 class SubscriptionsApi {
   const SubscriptionsApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Lists subscription products using an optional filter query.
   Future<WaylResponse<List<SubscriptionProduct>>> list([
     ListSubscriptionsQuery query = const ListSubscriptionsQuery(),
   ]) async {
@@ -345,6 +388,7 @@ class SubscriptionsApi {
     );
   }
 
+  /// Fetches one subscription product by ID.
   Future<WaylResponse<SubscriptionProduct>> getById(String productId) async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -358,11 +402,13 @@ class SubscriptionsApi {
   }
 }
 
+/// API group for subscriber endpoints.
 class SubscribersApi {
   const SubscribersApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Lists subscribers using an optional filter query.
   Future<WaylResponse<List<Subscriber>>> list([
     ListSubscribersQuery query = const ListSubscribersQuery(),
   ]) async {
@@ -379,11 +425,13 @@ class SubscribersApi {
   }
 }
 
+/// API group for refund endpoints.
 class RefundsApi {
   const RefundsApi._(this._client);
 
   final WaylPayClient _client;
 
+  /// Creates a refund request.
   Future<WaylResponse<Refund>> create(CreateRefundRequest request) async {
     final json = await _client.requestJson(
       method: 'POST',
@@ -394,6 +442,7 @@ class RefundsApi {
     return WaylResponse<Refund>.fromJson(json, Refund.fromJson);
   }
 
+  /// Lists refunds using an optional filter query.
   Future<WaylResponse<List<Refund>>> list([
     ListRefundsQuery query = const ListRefundsQuery(),
   ]) async {
@@ -409,6 +458,7 @@ class RefundsApi {
     );
   }
 
+  /// Fetches one refund by ID.
   Future<WaylResponse<Refund>> getById(String refundId) async {
     final json = await _client.requestJson(
       method: 'GET',
@@ -418,6 +468,7 @@ class RefundsApi {
     return WaylResponse<Refund>.fromJson(json, Refund.fromJson);
   }
 
+  /// Cancels a pending refund by ID.
   Future<WaylResponse<Refund>> cancel(String refundId) async {
     final json = await _client.requestJson(
       method: 'DELETE',

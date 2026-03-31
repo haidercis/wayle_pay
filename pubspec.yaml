@@ -1,5 +1,5 @@
 name: wayl_pay
-description: Typed Dart client for the Wayl merchant API.
+description: Typed Dart and Flutter client for Wayl merchant payments, links, refunds, products, subscriptions, and webhook verification.
 version: 0.2.5
 homepage: https://api.thewayl.com
 documentation: https://api.thewayl.com
