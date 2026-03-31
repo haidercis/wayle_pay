@@ -1,0 +1,5 @@
+android/
+ios/
+.idea/
+.metadata
+*.iml
